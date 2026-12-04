@@ -1,0 +1,77 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Velox",
+  "version": "1.0.0",
+  "identifier": "com.velox.mediaviewer",
+  "build": {
+    "beforeDevCommand": "pnpm dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Velox",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 760,
+        "minHeight": 520,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "transparent": false,
+        "backgroundColor": "#0A0A0C",
+        "acceptFirstMouse": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' http://127.0.0.1:* data: blob:; media-src 'self' http://127.0.0.1:* blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http://127.0.0.1:* ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.png"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "12.0",
+      "dmg": {
+        "windowSize": {
+          "width": 540,
+          "height": 380
+        }
+      }
+    },
+    "fileAssociations": [
+      {
+        "ext": ["png", "jpg", "jpeg", "webp", "gif", "avif", "svg", "bmp", "ico", "tiff", "tif", "heic"],
+        "name": "Image",
+        "description": "Image File",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["mp4", "mov", "webm", "m4v", "mkv", "ogv"],
+        "name": "Video",
+        "description": "Video File",
+        "role": "Viewer"
+      },
+      {
+        "ext": ["mp3", "flac", "wav", "m4a", "aac", "ogg", "opus"],
+        "name": "Audio",
+        "description": "Audio File",
+        "role": "Viewer"
+      }
+    ]
+  }
+}

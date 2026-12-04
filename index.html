@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Velox</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="ambient-backdrop" class="ambient-backdrop" aria-hidden="true"></div>
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <div id="app" class="app-shell">
+      <!-- Frameless macOS Glass Top Bar -->
+      <header id="topbar" class="topbar" data-tauri-drag-region>
+        <div class="topbar-left" data-tauri-drag-region>
+          <div class="traffic-spacer" data-tauri-drag-region></div>
+          <button id="btn-open" class="pill-btn primary-subtle" title="Open File or Folder (⌘O)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>Open</span>
+          </button>
+          <div class="segmented-filter" role="tablist" aria-label="Media type filter">
+            <button class="seg-btn active" data-filter="all">All <span class="count" id="count-all">0</span></button>
+            <button class="seg-btn" data-filter="image">Images <span class="count" id="count-image">0</span></button>
+            <button class="seg-btn" data-filter="video">Videos <span class="count" id="count-video">0</span></button>
+            <button class="seg-btn" data-filter="audio">Audio <span class="count" id="count-audio">0</span></button>
+          </div>
+        </div>
+
+        <div class="topbar-center" data-tauri-drag-region>
+          <div id="title-pill" class="title-pill" title="Click to copy full path (⌘⇧C)">
+            <span id="file-badge" class="media-badge">IMG</span>
+            <span id="file-title" class="file-title">Velox</span>
+            <span id="file-index" class="file-index mono"></span>
+          </div>
+        </div>
+
+        <div class="topbar-right" data-tauri-drag-region>
+          <div class="search-box" id="search-box">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" type="text" placeholder="Filter (/)" autocomplete="off" spellcheck="false" />
+          </div>
+
+          <div class="dropdown-wrap">
+            <button id="btn-copy-menu" class="icon-btn" title="Copy & Clipboard Actions (⌘C / ⌘⇧C)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            </button>
+            <div id="copy-popover" class="popover hidden" role="menu">
+              <div class="popover-header">Clipboard &amp; Path</div>
+              <button class="popover-item" data-action="copy-smart"><span>Copy Image / Frame</span><kbd>⌘C</kbd></button>
+              <button class="popover-item" data-action="copy-path"><span>Copy Full Path</span><kbd>⌘⇧C</kbd></button>
+              <button class="popover-item" data-action="copy-file"><span>Copy File (Finder Paste)</span><kbd>⌘⌥C</kbd></button>
+              <div class="popover-sep"></div>
+              <button class="popover-item" data-action="copy-shell-path"><span>Copy Shell-Quoted Path</span></button>
+              <button class="popover-item" data-action="copy-filename"><span>Copy Filename Only</span></button>
+              <button class="popover-item" data-action="copy-dir"><span>Copy Directory Path</span></button>
+              <button class="popover-item" data-action="copy-file-url"><span>Copy file:// URL</span></button>
+              <div class="popover-sep"></div>
+              <button class="popover-item" data-action="copy-palette"><span>Copy Color Palette (HEX)</span></button>
+              <button class="popover-item" data-action="reveal-finder"><span>Reveal in Finder</span><kbd>⌘R</kbd></button>
+            </div>
+          </div>
+
+          <button id="btn-grid" class="icon-btn" title="Contact Sheet Grid (G)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          </button>
+
+          <button id="btn-inspector" class="icon-btn" title="Inspector & Palette (I)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          </button>
+
+          <button id="btn-palette-cmd" class="icon-btn" title="Command Palette (⌘K)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="workspace">
+        <section id="stage" class="stage">
+          <!-- Welcome / Drop Zone -->
+          <div id="welcome-view" class="welcome-view">
+            <div class="welcome-card">
+              <div class="aperture-emblem">
+                <div class="aperture-ring"></div>
+                <div class="aperture-prism"></div>
+              </div>
+              <h1 class="welcome-title">Velox</h1>
+              <p class="welcome-sub">Ultra-lightweight multimedia studio for macOS. Drop any photo, video, audio track, or folder here.</p>
+              <div class="welcome-actions">
+                <button id="btn-welcome-file" class="cta-btn primary">Open File</button>
+                <button id="btn-welcome-folder" class="cta-btn secondary">Open Folder</button>
+              </div>
+              <div class="welcome-hints mono">
+                <span><kbd>←</kbd><kbd>→</kbd> Navigate</span>
+                <span><kbd>G</kbd> Grid</span>
+                <span><kbd>⌘C</kbd> Copy Media</span>
+                <span><kbd>⌘⇧C</kbd> Copy Path</span>
+                <span><kbd>⌘K</kbd> Commands</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Image Viewport -->
+          <div id="image-stage" class="media-stage hidden">
+            <div id="image-canvas-wrap" class="image-canvas-wrap">
+              <img id="main-image" class="main-image" alt="" draggable="false" />
+            </div>
+            <!-- Pixel Loupe Magnifier -->
+            <div id="loupe" class="loupe hidden">
+              <canvas id="loupe-canvas" width="144" height="144"></canvas>
+              <div class="loupe-crosshair"></div>
+              <div id="loupe-hex" class="loupe-hex mono">#000000</div>
+            </div>
+            <!-- Floating Image HUD -->
+            <div id="image-hud" class="floating-hud">
+              <button class="hud-btn" data-action="zoom-out" title="Zoom Out (-)">−</button>
+              <span id="zoom-readout" class="hud-readout mono" title="Click to toggle 1:1 / Fit">100%</span>
+              <button class="hud-btn" data-action="zoom-in" title="Zoom In (+)">+</button>
+              <span class="hud-divider"></span>
+              <button class="hud-btn" data-action="zoom-fit" title="Fit to Window (0)">Fit</button>
+              <button class="hud-btn" data-action="zoom-actual" title="Actual Size 1:1 (1)">1:1</button>
+              <span class="hud-divider"></span>
+              <button class="hud-btn" data-action="rotate-cw" title="Rotate 90° (R)">↻</button>
+              <button class="hud-btn" data-action="flip-h" title="Flip Horizontal (H)">⇄</button>
+              <button id="btn-loupe" class="hud-btn" data-action="toggle-loupe" title="Pixel Loupe & Color Picker (Z)">◎</button>
+              <button id="btn-slideshow" class="hud-btn" data-action="toggle-slideshow" title="Slideshow (S)">▶</button>
+            </div>
+          </div>
+
+          <!-- Video Cinema Viewport -->
+          <div id="video-stage" class="media-stage hidden">
+            <video id="main-video" class="main-video" playsinline preload="metadata" crossorigin="anonymous"></video>
+            <div id="video-hud" class="floating-hud video-hud">
+              <button id="btn-video-play" class="hud-btn" title="Play / Pause (Space)">▶</button>
+              <span id="video-time" class="hud-readout mono">00:00 / 00:00</span>
+              <input id="video-seek" class="scrubber" type="range" min="0" max="1000" value="0" aria-label="Seek video" />
+              <button id="btn-video-mute" class="hud-btn" title="Mute (M)">🔊</button>
+              <input id="video-vol" class="vol-slider" type="range" min="0" max="1" step="0.02" value="1" aria-label="Volume" />
+              <button id="btn-video-speed" class="hud-btn mono" title="Playback Speed">1.0×</button>
+              <button id="btn-video-loop" class="hud-btn" title="Loop Video (L)">∞</button>
+              <button id="btn-video-snap" class="hud-btn accent" title="Copy Frame to Clipboard (⌘C)">⧉ Frame</button>
+              <button id="btn-video-pip" class="hud-btn" title="Picture in Picture">⧉ PiP</button>
+            </div>
+          </div>
+
+          <!-- Audio Studio Viewport -->
+          <div id="audio-stage" class="media-stage audio-stage hidden">
+            <audio id="main-audio" preload="metadata" crossorigin="anonymous"></audio>
+            <div class="audio-studio">
+              <div class="visualizer-frame">
+                <canvas id="audio-canvas" width="760" height="360"></canvas>
+                <div class="vinyl-center" id="vinyl-center">
+                  <div class="vinyl-disc">
+                    <div class="vinyl-label">
+                      <span class="vinyl-format mono" id="audio-format-badge">FLAC</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="audio-meta">
+                <h2 id="audio-title" class="audio-title">Track Title</h2>
+                <p id="audio-subtitle" class="audio-subtitle mono">00:00 · 0 MB</p>
+              </div>
+              <div class="audio-controls">
+                <button id="btn-audio-prev" class="hud-btn" title="Previous (←)">⏮</button>
+                <button id="btn-audio-play" class="hud-btn play-lg" title="Play / Pause (Space)">▶</button>
+                <button id="btn-audio-next" class="hud-btn" title="Next (→)">⏭</button>
+                <span id="audio-time" class="hud-readout mono">00:00 / 00:00</span>
+                <input id="audio-seek" class="scrubber" type="range" min="0" max="1000" value="0" aria-label="Seek audio" />
+                <button id="btn-audio-viz" class="hud-btn mono" title="Switch Visualizer Mode">RING</button>
+                <button id="btn-audio-loop" class="hud-btn" title="Loop Track (L)">∞</button>
+                <input id="audio-vol" class="vol-slider" type="range" min="0" max="1" step="0.02" value="0.9" aria-label="Audio Volume" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Contact Sheet / Grid View -->
+          <div id="grid-stage" class="grid-stage hidden">
+            <div class="grid-toolbar">
+              <span id="grid-summary" class="mono">0 items</span>
+              <div class="grid-sort-group">
+                <label class="mono" for="sort-select">Sort</label>
+                <select id="sort-select" class="sort-select">
+                  <option value="name-asc">Name (A → Z)</option>
+                  <option value="name-desc">Name (Z → A)</option>
+                  <option value="date-desc">Newest First</option>
+                  <option value="size-desc">Largest First</option>
+                  <option value="kind-asc">Media Type</option>
+                </select>
+              </div>
+            </div>
+            <div id="grid-container" class="grid-container"></div>
+          </div>
+
+          <!-- Side Navigation Arrows -->
+          <button id="nav-prev" class="stage-nav prev hidden" aria-label="Previous item (←)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button id="nav-next" class="stage-nav next hidden" aria-label="Next item (→)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+
+          <!-- Drop Overlay -->
+          <div id="drop-overlay" class="drop-overlay hidden">
+            <div class="drop-ring">
+              <span>Drop Media or Folder to Open</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Slide-over Inspector Drawer -->
+        <aside id="inspector" class="inspector hidden" aria-label="File Inspector">
+          <div class="inspector-head">
+            <span>Inspector</span>
+            <button id="btn-close-inspector" class="icon-btn sm" aria-label="Close Inspector">✕</button>
+          </div>
+          <div class="inspector-body">
+            <div class="inspect-section">
+              <div class="inspect-label">File</div>
+              <div id="ins-name" class="inspect-value break">—</div>
+            </div>
+            <div class="inspect-section">
+              <div class="inspect-label-row">
+                <span class="inspect-label">Full Path</span>
+                <button class="tiny-btn" data-action="copy-path">Copy</button>
+              </div>
+              <div id="ins-path" class="inspect-code mono break">—</div>
+            </div>
+            <div class="inspect-grid">
+              <div class="inspect-metric">
+                <span class="inspect-label">Format</span>
+                <span id="ins-format" class="inspect-value mono">—</span>
+              </div>
+              <div class="inspect-metric">
+                <span class="inspect-label">Size</span>
+                <span id="ins-size" class="inspect-value mono">—</span>
+              </div>
+              <div class="inspect-metric">
+                <span class="inspect-label">Dimensions / Dur</span>
+                <span id="ins-dims" class="inspect-value mono">—</span>
+              </div>
+              <div class="inspect-metric">
+                <span class="inspect-label">Modified</span>
+                <span id="ins-date" class="inspect-value mono">—</span>
+              </div>
+            </div>
+
+            <div id="ins-palette-section" class="inspect-section">
+              <div class="inspect-label-row">
+                <span class="inspect-label">Dominant Palette</span>
+                <button class="tiny-btn" data-action="copy-palette">Copy All</button>
+              </div>
+              <div id="ins-palette" class="palette-strip"></div>
+            </div>
+
+            <div class="inspect-section">
+              <div class="inspect-label">Quick Actions</div>
+              <div class="inspect-actions">
+                <button class="action-chip" data-action="copy-smart">Copy Media</button>
+                <button class="action-chip" data-action="copy-file">Copy File</button>
+                <button class="action-chip" data-action="copy-shell-path">Shell Path</button>
+                <button class="action-chip" data-action="reveal-finder">Finder</button>
+                <button class="action-chip" data-action="open-default">Default App</button>
+                <button class="action-chip danger" data-action="move-trash">Trash</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Bottom Floating Filmstrip -->
+      <footer id="filmstrip-bar" class="filmstrip-bar hidden">
+        <div id="filmstrip-track" class="filmstrip-track"></div>
+      </footer>
+    </div>
+
+    <!-- Command Palette (⌘K) -->
+    <div id="cmd-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="cmd-dialog">
+        <div class="cmd-input-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="cmd-input" type="text" placeholder="Type a command or copy action..." autocomplete="off" />
+          <kbd>ESC</kbd>
+        </div>
+        <div id="cmd-list" class="cmd-list"></div>
+      </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal (?) -->
+    <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="help-dialog">
+        <div class="help-header">
+          <h3>Keyboard Shortcuts</h3>
+          <button id="btn-close-help" class="icon-btn sm">✕</button>
+        </div>
+        <div class="help-grid mono">
+          <div><kbd>←</kbd> <kbd>→</kbd></div><div>Previous / Next media</div>
+          <div><kbd>Space</kbd></div><div>Play / Pause video &amp; audio</div>
+          <div><kbd>G</kbd></div><div>Toggle Contact Sheet Grid</div>
+          <div><kbd>I</kbd></div><div>Toggle Inspector &amp; Palette</div>
+          <div><kbd>F</kbd></div><div>Toggle Filmstrip</div>
+          <div><kbd>A</kbd></div><div>Toggle Ambient Backdrop Glow</div>
+          <div><kbd>Z</kbd></div><div>Toggle Pixel Loupe &amp; Color Picker</div>
+          <div><kbd>0</kbd> / <kbd>1</kbd></div><div>Fit to Window / 1:1 Actual Size</div>
+          <div><kbd>R</kbd> / <kbd>H</kbd></div><div>Rotate 90° / Flip Horizontal</div>
+          <div><kbd>S</kbd></div><div>Toggle Slideshow</div>
+          <div><kbd>⌘C</kbd></div><div>Copy Image / Video Frame to Clipboard</div>
+          <div><kbd>⌘⇧C</kbd></div><div>Copy Full File Path</div>
+          <div><kbd>⌘⌥C</kbd></div><div>Copy File Reference (Finder Paste)</div>
+          <div><kbd>⌘R</kbd></div><div>Reveal in Finder</div>
+          <div><kbd>⌘K</kbd></div><div>Open Command Palette</div>
+          <div><kbd>/</kbd></div><div>Filter Current Directory</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
