@@ -644,7 +644,7 @@ class VeloxApp {
       { id: 'toggle-slideshow', label: 'Start / Stop Slideshow', category: 'Playback', shortcut: 'S', run: () => this.executeAction('toggle-slideshow') },
       { id: 'reveal-finder', label: 'Reveal in Finder', category: 'File', shortcut: '⌘R', run: () => this.executeAction('reveal-finder') },
       { id: 'open-file', label: 'Open File…', category: 'File', shortcut: '⌘O', run: () => this.executeAction('open-file') },
-      { id: 'open-folder', label: 'Open Folder…', category: 'File', run: () => this.executeAction('open-folder') },
+      { id: 'open-folder', label: 'Open Folder…', category: 'File', shortcut: '⌘⇧O', run: () => this.executeAction('open-folder') },
       { id: 'move-trash', label: 'Move Current File to Trash', category: 'File', shortcut: '⌘⌫', run: () => this.executeAction('move-trash') },
     ];
   }
@@ -698,6 +698,7 @@ class VeloxApp {
 
   private bindUI(): void {
     document.getElementById('btn-open')!.addEventListener('click', () => void this.executeAction('open-file'));
+    document.getElementById('btn-open-folder')!.addEventListener('click', () => void this.executeAction('open-folder'));
     document.getElementById('btn-welcome-file')!.addEventListener('click', () => void this.executeAction('open-file'));
     document.getElementById('btn-welcome-folder')!.addEventListener('click', () => void this.executeAction('open-folder'));
     document.getElementById('title-pill')!.addEventListener('click', () => void this.executeAction('copy-path'));
@@ -904,7 +905,7 @@ class VeloxApp {
       }
       if (meta && e.key.toLowerCase() === 'o') {
         e.preventDefault();
-        void this.executeAction('open-file');
+        void this.executeAction(e.shiftKey ? 'open-folder' : 'open-file');
         return;
       }
       if (meta && e.key.toLowerCase() === 'c' && !inInput) {

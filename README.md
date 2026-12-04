@@ -87,6 +87,7 @@ Most web-based desktop media viewers ship a full Chromium runtime (~180–280 MB
 | `←` / `→` | Previous / Next media in current directory |
 | `Space` | Play / Pause video or audio |
 | `⌘O` | Open file |
+| `⌘⇧O` | Open folder |
 | `⌘C` | Smart Copy (Image pixels / Video frame / Audio file) |
 | `⌘⇧C` | Copy full POSIX file path |
 | `⌘⌥C` | Copy file reference (Finder paste) |
