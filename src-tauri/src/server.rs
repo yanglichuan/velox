@@ -144,7 +144,7 @@ fn serve_thumbnail(
     }
 
     let meta = fs::metadata(path)?;
-    let is_passthrough = matches!(ext, "svg" | "gif" | "ico")
+    let is_passthrough = matches!(ext, "svg" | "gif" | "ico" | "webp" | "avif")
         || meta.len() <= SMALL_IMAGE_THRESHOLD_BYTES;
 
     if is_passthrough {

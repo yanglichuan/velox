@@ -801,16 +801,21 @@ kbd {
 
 .grid-container {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  grid-auto-rows: 178px;
   gap: 14px;
   align-content: start;
-  padding-right: 4px;
+  padding: 2px 4px 16px 2px;
 }
 
 .grid-card {
   position: relative;
+  height: 178px;
+  display: flex;
+  flex-direction: column;
   border-radius: 12px;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.04);
@@ -831,7 +836,8 @@ kbd {
 
 .grid-thumb {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 142px;
+  flex-shrink: 0;
   object-fit: cover;
   display: block;
   background: #121319;
@@ -839,7 +845,8 @@ kbd {
 
 .grid-placeholder {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  height: 142px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;

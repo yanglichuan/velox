@@ -50,6 +50,8 @@ class VeloxApp {
   private cmdSelectedIndex = 0;
   private filteredCommands: CommandAction[] = [];
   private preloadedUrls = new Set<string>();
+  private gridObserver: IntersectionObserver | null = null;
+  private filmObserver: IntersectionObserver | null = null;
 
   private viewport: ImageViewport;
   private visualizer: AudioVisualizer;
@@ -184,7 +186,9 @@ class VeloxApp {
     this.currentIndex = foundIdx >= 0 ? foundIdx : this.visibleItems.length > 0 ? 0 : -1;
 
     this.renderFilmstrip();
-    this.renderGrid();
+    if (this.viewMode === 'grid') {
+      this.renderGrid();
+    }
     this.renderCurrentStage();
   }
 
@@ -234,6 +238,7 @@ class VeloxApp {
       this.videoStage.classList.add('hidden');
       this.audioStage.classList.add('hidden');
       this.gridStage.classList.remove('hidden');
+      this.renderGrid();
       return;
     }
 
@@ -321,6 +326,23 @@ class VeloxApp {
   }
 
   private renderFilmstrip(): void {
+    this.filmObserver?.disconnect();
+    this.filmObserver = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const img = entry.target as HTMLImageElement;
+          const src = img.dataset.src;
+          if (src) {
+            img.src = src;
+            delete img.dataset.src;
+          }
+          obs.unobserve(img);
+        }
+      },
+      { root: this.filmstripTrack, rootMargin: '0px 320px 0px 320px' },
+    );
+
     const frag = document.createDocumentFragment();
     this.visibleItems.forEach((item, idx) => {
       const btn = document.createElement('button');
@@ -329,10 +351,10 @@ class VeloxApp {
       btn.dataset.index = String(idx);
       if (item.kind === 'image') {
         const img = document.createElement('img');
-        img.loading = 'lazy';
         img.decoding = 'async';
-        img.src = buildThumbUrl(item);
+        img.dataset.src = buildThumbUrl(item);
         img.alt = item.name;
+        this.filmObserver!.observe(img);
         btn.appendChild(img);
       } else {
         const badge = document.createElement('div');
@@ -360,6 +382,23 @@ class VeloxApp {
   }
 
   private renderGrid(): void {
+    this.gridObserver?.disconnect();
+    this.gridObserver = new IntersectionObserver(
+      (entries, obs) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const img = entry.target as HTMLImageElement;
+          const src = img.dataset.src;
+          if (src) {
+            img.src = src;
+            delete img.dataset.src;
+          }
+          obs.unobserve(img);
+        }
+      },
+      { root: this.gridContainer, rootMargin: '480px 0px 480px 0px' },
+    );
+
     this.gridSummary.textContent = `${this.visibleItems.length} item${this.visibleItems.length === 1 ? '' : 's'}`;
     const frag = document.createDocumentFragment();
     this.visibleItems.forEach((item, idx) => {
@@ -368,10 +407,10 @@ class VeloxApp {
       if (item.kind === 'image') {
         const img = document.createElement('img');
         img.className = 'grid-thumb';
-        img.loading = 'lazy';
         img.decoding = 'async';
-        img.src = buildThumbUrl(item);
+        img.dataset.src = buildThumbUrl(item);
         img.alt = item.name;
+        this.gridObserver!.observe(img);
         card.appendChild(img);
       } else {
         const ph = document.createElement('div');
